@@ -15,6 +15,7 @@ A Python command-line application for managing, searching, filtering, sorting, a
 7. [Data File Documentation (`employees.json`)](#data-file-documentation-employeesjson)
 8. [Program Output Under All Conditions & User Inputs](#program-output-under-all-conditions--user-inputs)
 9. [Edge Cases, Limitations & Troubleshooting](#edge-cases-limitations--troubleshooting)
+10. [Case Study No. 103 — Academic Documentation & Analysis](#case-study-no-103--academic-documentation--analysis)
 
 ---
 
@@ -38,16 +39,36 @@ A Python command-line application for managing, searching, filtering, sorting, a
 
 ## Getting Started
 
-1. Open a terminal in the project directory (where both `main.py` and `employees.json` live).
-2. Run the application:
+### 1. Clone the Repository
 
-   ```bash
-   python3 main.py
-   ```
+Clone the project to your local machine using Git:
 
-3. On startup, the program reads `employees.json` from the current working directory, prints how many records were loaded (for example, `Loaded 47 employees`), and enters the interactive `LAMBDARANK` menu loop.
+```bash
+git clone https://github.com/xp-pranav/PyMajor-S1S2.git
+cd PyMajor-S1S2
+```
 
-> **Important:** Because `FILE_NAME = "employees.json"` is a relative path, always run `python3 main.py` from inside the project directory so it finds the existing dataset instead of starting with an empty list.
+*(If you downloaded the project as a ZIP instead, extract it and `cd` into the extracted folder where `main.py` and `employees.json` are located.)*
+
+### 2. Run the Program
+
+No `pip install` or virtual environment is needed since the program uses only Python's standard library.
+
+- **macOS / Linux:**
+
+  ```bash
+  python3 main.py
+  ```
+
+- **Windows:**
+
+  ```bash
+  python main.py
+  ```
+
+On startup, the program reads `employees.json` from the current working directory, prints how many records were loaded (for example, `Loaded 47 employees`), and enters the interactive `LAMBDARANK` menu loop.
+
+> **Important:** Because `FILE_NAME = "employees.json"` is a relative path, always run the script from inside the cloned project directory so it finds `employees.json` instead of starting with `Loaded 0 employees`.
 
 ---
 
@@ -353,3 +374,155 @@ Prompts `Enter department: `.
 - **Exact-Match Search (Options 8 & 9):** Searching by name or department checks equality (`==`), not substring matching (`in`). For example, searching `"Ayush"` will not match `"Ayush Patil"`.
 - **Table Column Widths:** `show_employees()` uses fixed column widths (`13` chars for `Name`, `14` chars for `Department`). Longer names or department strings will still print in full, but will shift subsequent columns on that row.
 - **Single-Record Persistence:** `save_data()` is only called inside `add_employee()`; there are no edit or delete menu options in the current version.
+
+---
+
+## Case Study No. 103 — Academic Documentation & Analysis
+
+> **Course:** B.Tech CSE 2026–30 — Programming Fundamentals with Python  
+> **Case Study Title:** LAMBDARANK – Ranking Employee Records Using `lambda`, `map`, and `filter`  
+> **Topics:** `lambda`, `sorted()`, `filter()`, `map()`, `functools.reduce()`  
+> **Repository:** <https://github.com/xp-pranav/PyMajor-S1S2.git>
+
+### Background & Problem Statement
+
+An HR analyst receives employee data as a list of dictionaries and repeatedly writes small throw-away functions to sort, filter, and transform it. To make the codebase shorter, cleaner, and easier to review, this project adopts a functional programming style using Python's `lambda` expressions alongside higher-order functions (`sorted()`, `filter()`, `map()`, and `functools.reduce()`).
+
+### Requirements & Constraints Compliance
+
+| Requirement | Implementation in This Project |
+| :--- | :--- |
+| **Dataset ≥ 10 employees** (`name`, `department`, `salary`, `experience`) | `employees.json` provides **47 employee records** across 5 departments (`IT`, `Finance`, `HR`, `Marketing`, `Watchman`). |
+| **Sort by salary (descending)** | Option 3: `sorted(employees, key=lambda e: e["salary"], reverse=True)` |
+| **Filter employees with 5+ years** | Option 4 (input `5`) & Option 11: `list(filter(lambda e: e["experience"] >= 5, employees))` |
+| **Map to `'name - department'` strings** | Option 5: `list(map(lambda e: e["name"] + " - " + e["department"], employees))` |
+| **Total salary using `functools.reduce`** | Option 6: `reduce(lambda a, e: a + e["salary"], employees, 0)` |
+| **Sort by department, then salary (single key `lambda`)** | Option 7: `sorted(employees, key=lambda e: (e["department"], e["salary"]))` |
+| **No explicit `for`-loops to compute queries** | All sorting, filtering, mapping, and summation queries use `sorted()`, `filter()`, `map()`, and `reduce()` directly (`for`-loops are used only for printing/displaying results). |
+
+---
+
+### Task Solutions
+
+#### Task 1: Functional Queries & Sample Outputs
+
+1. **Sort by Salary (Descending) — Option 3:**
+   ```python
+   ranked = sorted(employees, key=lambda e: e["salary"], reverse=True)
+   ```
+   **Output (Top 3 & Last):**
+   ```text
+   1 Ayush Patil - 10000000
+   2 Rajat - 125000
+   3 Yash - 115000
+   ...
+   47 Karan - 45000
+   ```
+
+2. **Filter Employees with 5+ Years Experience — Option 4 (input `5`) / Option 11:**
+   ```python
+   result = list(filter(lambda e: e["experience"] >= 5, employees))
+   ```
+   **Output:** Returns **33** matching employees (out of 47), starting with `Rahul` (6 years), `Aman` (8 years), `Sneha` (5 years), etc.
+
+3. **Map to `'name - department'` Strings — Option 5:**
+   ```python
+   result = list(map(lambda e: e["name"] + " - " + e["department"], employees))
+   ```
+   **Output:**
+   ```text
+   Rahul - IT
+   Priya - HR
+   Aman - IT
+   ...
+   Siddharth - Finance
+   ```
+
+4. **Total Salary via `functools.reduce` — Option 6:**
+   ```python
+   total = reduce(lambda a, e: a + e["salary"], employees, 0)
+   ```
+   **Output:**
+   ```text
+   Total Salary: 13442000
+   Total Employees: 47
+   ```
+
+5. **Department-wise Ranking (Single Key `lambda`) — Option 7:**
+   ```python
+   result = sorted(employees, key=lambda e: (e["department"], e["salary"]))
+   ```
+   **Output:** Groups records alphabetically by `department` (`Finance` → `HR` → `IT` → `Marketing` → `Watchman`) and orders employees within each department by `salary` ascending.
+
+---
+
+#### Task 2: Rewriting a `lambda` as a Normal `def` Function (Option 10)
+
+In `main.py`, the salary key is written both ways:
+
+```python
+# Normal def function
+def get_salary(emp):
+    return emp["salary"]
+
+# Option 10 comparison
+a = sorted(employees, key=lambda e: e["salary"], reverse=True)
+b = sorted(employees, key=get_salary, reverse=True)
+print("Both give same result:", a == b)  # Output: Both give same result: True
+```
+
+**Readability Comparison:**
+- **`lambda` (`lambda e: e["salary"]`)** is best for short, one-off, self-explanatory keys passed inline to `sorted()`, `filter()`, or `map()`, avoiding extra boilerplate.
+- **`def` (`get_salary(emp)`)** is better when logic is reused across multiple places, requires multiple lines/conditions, or benefits from a descriptive function name, docstring, and type annotations.
+
+---
+
+#### Task 3: Test Cases (Typical, Boundary, and Invalid Inputs)
+
+| Test Category | Action / Input | Expected & Observed Output |
+| :--- | :--- | :--- |
+| **Typical** | Option `8` (Search Employee) → `"rahul"` | Prints formatted table showing `1    Rahul        IT            75000        6 years` |
+| **Typical** | Option `4` (Filter by Experience) → `12` | Prints 3 matching employees: `Kabir` (12 yrs), `Yash` (12 yrs), `Rajat` (13 yrs) |
+| **Boundary** | Option `4` (Filter by Experience) → `0` | Matches all 47 employees (`experience >= 0`) |
+| **Boundary** | Option `4` (Filter by Experience) → `20` | `No employees found!` |
+| **Boundary** | Option `1` (Add Employee) → `"Rahul"`, `"IT"` | `Employee already exists!` (case-insensitive duplicate check) |
+| **Invalid** | Menu choice → `"abc"` or `"99"` | `Invalid choice! Select 1-12.` |
+| **Invalid** | Option `1` → blank name `""` | `Name and department cannot be empty!` |
+| **Invalid** | Option `1` → salary `-5000`, exp `3` | `Values cannot be negative!` |
+| **Invalid** | Option `4` → `"five"` | `Enter a valid number!` |
+
+---
+
+#### Task 4: Code Organization, Comments & Docstrings
+
+`main.py` follows single-responsibility organization:
+- `load_data()` & `save_data(data)` — JSON file I/O and error handling.
+- `show_employees(data)` — Formatted tabular presentation.
+- `add_employee(data)` — Input collection, validation, and persistence.
+- `get_salary(emp)` — Reusable key selector for sorting.
+- `main()` — Menu loop and query dispatch.
+
+All functions include docstrings (`Args`, `Returns`, summary) and inline comments explaining both **what** each block does and **why** specific guards/initializers are used.
+
+---
+
+### Analytical Questions
+
+#### Q1. Why can a `lambda` not contain statements such as assignments or loops?
+In Python's grammar, a `lambda` is strictly a **single-expression** anonymous function (`lambda args: expression`). Statements—such as `=` (assignment), `for`/`while` loops, `if`/`elif`/`else` blocks, `return`, or `try`/`except`—do not evaluate to a value and are syntactically disallowed inside expressions.  
+This restriction is intentional: Guido van Rossum designed `lambda` for short, inline callbacks. If a function needs multi-step control flow, loops, or local variable assignments, Python encourages a named `def` function so the code remains readable and debuggable (with proper stack traces and docstrings). *(Note: while the walrus operator `:=` allows inline assignment expressions in Python 3.8+, multi-line logic still belongs in `def`.)*
+
+#### Q2. When are list comprehensions better than `map()` and `filter()`?
+List comprehensions (e.g., `[e["name"] for e in employees if e["experience"] >= 5]`) are generally better when:
+1. **Combining transformation and filtering:** A single comprehension replaces nested `list(map(..., filter(...)))` calls cleanly in one readable pass.
+2. **Using inline `lambda` expressions:** `[e["salary"] * 1.1 for e in employees]` is shorter, faster (no Python function-call overhead per element), and more idiomatic than `list(map(lambda e: e["salary"] * 1.1, employees))`.
+3. **Eager list output is needed:** `map()` and `filter()` return lazy iterators in Python 3, requiring `list(...)` conversion anyway.
+
+Conversely, `map()`/`filter()` remain clean when passing an **existing named function** (e.g., `map(str.strip, names)`) or when **lazy evaluation** over very large streams is desired.
+
+#### Q3. What are the main limitations of this solution, and how would you improve it for real-world use?
+1. **Silent fallback & overwrite risk:** `load_data()` returns `[]` on `json.JSONDecodeError`; adding a record afterward overwrites `employees.json` and erases the previous data. *Improvement:* Log/display the parse error, create a `.bak` backup before writing, and refuse to overwrite corrupt files automatically.
+2. **Limited CRUD operations:** The CLI only supports Create (`add_employee`) and Read/Query; there is no Update or Delete. *Improvement:* Add options to update salary/department or remove an employee by ID.
+3. **Name-based uniqueness & exact search:** Duplicate checks use `name` alone (real organizations have employees with the same name), and search uses `==` rather than partial/fuzzy matching. *Improvement:* Assign a unique `employee_id` and support substring/regex search (`in`).
+4. **Full-file JSON rewrites:** `json.dump()` rewrites the entire file on every insert, which does not scale or support concurrent access. *Improvement:* Migrate storage to **SQLite** (`sqlite3`) or a relational database.
+5. **No automated test suite or GUI/web interface:** Currently tested manually via CLI. *Improvement:* Add `pytest`/`unittest` unit tests for query and validation functions, and expose the backend via a responsive web UI (e.g., Flask/FastAPI + HTML/CSS) or TUI.
